@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LUDO 16 - Online Ludo Battles</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --dark: #1c1528;
+      --blue: #2563eb;
+      --indigo: #2b3481;
+      --green: #2e8b3c;
+      --green-light: #e8f5e9;
+      --yellow: #facc15;
+      --red: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #e5e7eb; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app-shell { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; position: relative; box-shadow: 0 0 25px rgba(0,0,0,0.12); overflow-x: hidden; padding-bottom: 30px; }
+
+    /* Top Announcement Banner */
+    .promo-strip {
+      background: linear-gradient(90deg, #b91c1c, #dc2626, #b91c1c);
+      color: #fff;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 10px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Header */
+    .header {
+      background: #ffffff;
+      height: 58px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .hamburger { background: none; border: none; font-size: 22px; color: #374151; cursor: pointer; padding: 4px; display: flex; align-items: center; }
+
+    /* Circular 4-color LUDO 16 Logo */
+    .ludo16-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: conic-gradient(#16a34a 0deg 90deg, #eab308 90deg 180deg, #2563eb 180deg 270deg, #dc2626 270deg 360deg);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .ludo16-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #111827;
+      border: 1.5px solid #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      line-height: 1;
+    }
+    .ludo16-logo-inner span:first-child { font-size: 9px; font-weight: 800; letter-spacing: 0.5px; color: #facc15; }
+    .ludo16-logo-inner span:last-child { font-size: 11px; font-weight: 900; color: #ffffff; margin-top: 1px; }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .mode-pill {
+      width: 40px; height: 20px; background: #d1d5db; border-radius: 999px; position: relative; cursor: pointer; display: flex; align-items: center; padding: 2px;
+    }
+    .mode-pill-knob {
+      width: 16px; height: 16px; border-radius: 50%; background: #f59e0b; color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform 0.2s;
+    }
+    .mode-pill.on .mode-pill-knob { transform: translateX(20px); }
+    .wallet-badge {
+      background: #e8f5e9;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .wallet-icon-mini {
+      background: #16a34a;
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    /* Drawer Menu */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 90; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 265px; background: #fff; z-index: 100;
+      transform: translateX(-100%); transition: transform 0.25s ease; display: flex; flex-direction: column; box-shadow: 4px 0 16px rgba(0,0,0,0.15);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      background: var(--dark); color: #fff; padding: 18px 16px; display: flex; align-items: center; gap: 12px;
+    }
+    .drawer-nav { padding: 10px 0; flex: 1; }
+    .drawer-item {
+      padding: 13px 18px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; color: #374151; cursor: pointer; border-bottom: 1px solid #f3f4f6;
+    }
+    .drawer-item:hover, .drawer-item.active { background: #fef2f2; color: #dc2626; }
+
+    /* Views */
+    .view { display: none; padding: 14px; }
+    .view.active { display: block; }
+
+    /* Home / Lobby View */
+    .notice-box {
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .section-title { font-size: 20px; font-weight: 800; color: #1f2937; }
+    .rules-btn {
+      background: #fff; border: 1px solid #9ca3af; border-radius: 6px; padding: 5px 11px; font-size: 13px; font-weight: 600; color: #374151; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    }
+    .games-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .ludo-card {
+      border-radius: 12px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #2563eb 0%, #1e3a8a 70%, #0f172a 100%);
+      border: 2px solid #facc15;
+      box-shadow: 0 4px 12px rgba(30,58,138,0.25);
+      cursor: pointer;
+      position: relative;
+      padding: 10px 8px 12px;
+      text-align: center;
+      transition: transform 0.15s;
+    }
+    .ludo-card:active { transform: scale(0.97); }
+    .card-top-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+    .app-mode-tag {
+      background: #facc15; color: #111827; font-size: 9.5px; font-weight: 900; padding: 3px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 2px;
+    }
+    .mini-badge {
+      width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(#16a34a 0 90deg, #eab308 90deg 180deg, #2563eb 180deg 270deg, #dc2626 270deg 360deg);
+      padding: 2px; display: flex; align-items: center; justify-content: center;
+    }
+    .mini-badge-in {
+      width: 100%; height: 100%; border-radius: 50%; background: #111827; color: #facc15; font-size: 6px; font-weight: 900; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1;
+    }
+    .board-art {
+      width: 84px; height: 84px; margin: 4px auto 8px; border-radius: 10px; background: #fff; border: 2px solid #111827;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; padding: 4px; position: relative; transform: rotate(-6deg);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.35);
+    }
+    .b-red { background: #ef4444; border-radius: 4px; }
+    .b-green { background: #22c55e; border-radius: 4px; }
+    .b-yellow { background: #eab308; border-radius: 4px; }
+    .b-blue { background: #3b82f6; border-radius: 4px; }
+    .dice-art {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(12deg);
+      width: 28px; height: 28px; background: #dc2626; border: 2px solid #fff; border-radius: 6px; color: #fff; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+    }
+    .ludo-title-pill {
+      display: flex; justify-content: center; gap: 3px; margin-bottom: 4px;
+    }
+    .l-char {
+      width: 20px; height: 20px; border-radius: 50%; background: #fff; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 3px rgba(0,0,0,0.3);
+    }
+    .classic-banner {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #fca5a5;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .limit-text { color: #facc15; font-weight: 800; font-size: 12.5px; }
+
+    .support-fab {
+      position: fixed; bottom: 20px; right: calc(50% - 200px); width: 48px; height: 48px; border-radius: 50%;
+      background: #ffffff; border: 2px solid #93c5fd; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; z-index: 40;
+    }
+    @media (max-width: 440px) {
+      .support-fab { right: 16px; }
+    }
+
+    /* Open Battles View */
+    .set-battle-bar {
+      display: flex; background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .set-battle-bar input {
+      flex: 1; border: none; padding: 12px 14px; font-size: 15px; outline: none;
+    }
+    .set-battle-bar button {
+      background: var(--dark); color: #fff; border: none; padding: 0 26px; font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    .battles-divider {
+      display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; font-weight: 800; font-size: 16px; color: #374151;
+    }
+    .battles-divider::before, .battles-divider::after {
+      content: ""; flex: 1; height: 1px; background: #d1d5db;
+    }
+    .battle-item {
+      background: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+    .battle-top {
+      display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #f3f4f6; margin-bottom: 10px; font-size: 13.5px; color: #4b5563; font-weight: 600;
+    }
+    .battle-prize { color: #16a34a; font-weight: 800; font-size: 15px; }
+    .battle-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .player-chip { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #1f2937; }
+    .avatar-circle {
+      width: 28px; height: 28px; border-radius: 50%; background: #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    .play-btn {
+      background: var(--blue); color: #fff; border: none; border-radius: 6px; padding: 7px 18px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .delete-btn {
+      background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .vs-card {
+      background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+    .vs-row { display: flex; align-items: center; justify-content: space-between; }
+    .vs-badge { font-weight: 900; font-style: italic; font-size: 20px; color: #f59e0b; text-shadow: 1px 1px 0 #b45309; }
+    .vs-amount { text-align: center; color: #16a34a; font-weight: 800; font-size: 14px; margin-top: 6px; }
+
+    /* Wallet View */
+    .wallet-card {
+      background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px;
+    }
+    .wallet-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #f3f4f6;
+    }
+    .wallet-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .wallet-row:first-child { padding-top: 0; }
+    .w-label { font-size: 14px; color: #4b5563; display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+    .w-val { font-size: 22px; font-weight: 800; color: #111827; }
+    .btn-add-cash {
+      background: #2e8b3c; color: #fff; border: none; border-radius: 7px; padding: 10px 18px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn-withdraw {
+      background: #facc15; color: #111827; border: none; border-radius: 7px; padding: 10px 22px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .tx-row {
+      background: #fff; border-radius: 12px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; cursor: pointer;
+    }
+
+    /* Buy Chips View */
+    .back-btn {
+      background: var(--indigo); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-weight: 600; font-size: 13.5px; cursor: pointer; margin-bottom: 14px; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .box-card {
+      background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; margin-bottom: 16px; border: 1px solid var(--border);
+    }
+    .box-head {
+      background: #f9fafb; padding: 11px 14px; text-align: center; font-weight: 700; font-size: 15px; border-bottom: 1px solid var(--border);
+    }
+    .box-body { padding: 14px; }
+    .amount-input-wrap {
+      display: flex; border: 1px solid #d1d5db; border-radius: 6px; overflow: hidden; margin: 8px 0 12px;
+    }
+    .rupee-prefix {
+      background: #f3f4f6; padding: 10px 14px; font-weight: 700; color: #4b5563; border-right: 1px solid #d1d5db;
+    }
+    .amount-input-wrap input {
+      flex: 1; border: none; padding: 10px 12px; font-size: 15px; outline: none;
+    }
+    .chip-presets {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 14px;
+    }
+    .preset-btn {
+      background: #fff; border: 1px solid #93c5fd; color: #2563eb; border-radius: 5px; padding: 6px 4px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn:hover { background: #eff6ff; }
+    .proceed-btn {
+      width: 100%; background: var(--dark); color: #fff; border: none; border-radius: 6px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .sum-row {
+      display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; padding: 6px 0; color: #374151;
+    }
+    .tag-badge {
+      background: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 3px; margin-left: 4px;
+    }
+    .sum-total-bar {
+      display: flex; justify-content: space-between; align-items: center; padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--border); font-weight: 800; font-size: 14.5px;
+    }
+    .pay-logos {
+      text-align: center; margin-top: 10px; color: #4b5563; font-size: 12.5px;
+    }
+    .pay-badges {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; font-weight: 800; font-size: 12px;
+    }
+
+    /* Profile View */
+    .profile-avatar-wrap {
+      width: 76px; height: 76px; border-radius: 50%; background: #ea580c; margin: 6px auto 14px; display: flex; align-items: center; justify-content: center; font-size: 38px; position: relative; color: #fff;
+    }
+    .edit-badge {
+      position: absolute; bottom: 0; right: 0; width: 24px; height: 24px; border-radius: 50%; background: #374151; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+    }
+    .field-label { font-size: 13px; color: #4b5563; margin-bottom: 5px; font-weight: 600; }
+    .field-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .field-input {
+      flex: 1; background: #e5e7eb; border: 1px solid #d1d5db; border-radius: 6px; padding: 10px 12px; font-size: 14.5px; color: #1f2937; font-weight: 600;
+    }
+    .field-input.editable { background: #fff; border-color: #2563eb; }
+    .edit-save-btn {
+      background: var(--dark); color: #fff; border: none; border-radius: 6px; padding: 0 18px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .kyc-box {
+      border: 1px solid #86efac; border-radius: 8px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; background: #f0fdf4;
+    }
+    .kyc-view-btn {
+      background: #fff; border: 1px solid #86efac; color: #166534; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .metrics-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .metric-cell {
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .metric-top {
+      background: #f9fafb; padding: 7px 10px; font-size: 12px; color: #4b5563; border-bottom: 1px solid var(--border); font-weight: 600;
+    }
+    .metric-val {
+      padding: 10px; font-size: 18px; font-weight: 800; color: #111827;
+    }
+    .logout-btn {
+      width: 100%; background: #fff; border: 1px solid #fca5a5; color: #dc2626; border-radius: 8px; padding: 12px; font-weight: 700; font-size: 14.5px; cursor: pointer; margin-top: 6px;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 390px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: pop 0.18s ease;
+    }
+    @keyframes pop { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-head {
+      background: var(--dark); color: #fff; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+    }
+    .modal-close { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+    .modal-body { padding: 16px; }
+    .room-code-box {
+      background: #eff6ff; border: 2px dashed #2563eb; border-radius: 10px; padding: 12px; text-align: center; margin-bottom: 14px;
+    }
+    .room-code-num { font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #1d4ed8; margin: 4px 0; }
+    .dice-arena {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center;
+    }
+    .dice-scores { display: flex; justify-content: space-around; margin-bottom: 12px; font-weight: 700; }
+    .big-dice {
+      width: 56px; height: 56px; margin: 0 auto 12px; background: #dc2626; color: #fff; border-radius: 12px; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(220,38,38,0.35);
+    }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Promo Banner -->
+  <div class="promo-strip" id="promoBanner">Exclusive Offer ! Win Real Cash 🤩</div>
+
+  <!-- Sticky Header -->
+  <header class="header">
+    <div class="header-left">
+      <button class="hamburger" onclick="toggleDrawer(true)" aria-label="Menu">☰</button>
+      <div class="ludo16-logo" onclick="navigate('home')" title="LUDO 16">
+        <div class="ludo16-logo-inner">
+          <span>LUDO</span>
+          <span>16</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="mode-pill" id="modeToggle" onclick="this.classList.toggle('on')">
+        <div class="mode-pill-knob">☀</div>
+      </div>
+      <div class="wallet-badge" onclick="navigate('wallet')">
+        <span class="wallet-icon-mini">💵</span>
+        <span id="headerBalance">11</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-out Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div class="ludo16-logo">
+        <div class="ludo16-logo-inner"><span>LUDO</span><span>16</span></div>
+      </div>
+      <div>
+        <div style="font-weight:800;font-size:16px;" id="drawerUsername">ghskk</div>
+        <div style="font-size:12px;color:#9ca3af;">Online Ludo 16</div>
+      </div>
+    </div>
+    <div class="drawer-nav">
+      <div class="drawer-item active" data-nav="home" onclick="navigate('home')">🎲 Ludo Classic Lobby</div>
+      <div class="drawer-item" data-nav="battles" onclick="navigate('battles')">⚔️ Open Ludo Battles</div>
+      <div class="drawer-item" data-nav="wallet" onclick="navigate('wallet')">💰 My Wallet</div>
+      <div class="drawer-item" data-nav="buy" onclick="navigate('buy')">➕ Buy Chips</div>
+      <div class="drawer-item" data-nav="profile" onclick="navigate('profile')">👤 Profile & KYC</div>
+      <div class="drawer-item" onclick="resetDemo()">🔄 Reset Demo Data</div>
+    </div>
+  </aside>
+
+  <!-- 1. HOME / LUDO LOBBY -->
+  <main class="view active" id="view-home">
+    <div class="notice-box">
+      ⚠️ Notice:- प्लीज़ पेमेंट उसी बैंक अकाउंट से करें, जिस नाम से आपकी KYC है। अन्यथा आपकी ID ब्लॉक कर दी जाएगी।<br>
+      WhatsApp Only: 9680217382
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">Games</div>
+      <button class="rules-btn" onclick="openModal('rulesModal')">ⓘ Rules</button>
+    </div>
+
+    <div class="games-grid">
+      <!-- Card 1: Ludo Classic -->
+      <div class="ludo-card" onclick="navigate('battles')">
+        <div class="card-top-row">
+          <span class="app-mode-tag">APP MODE ⚡</span>
+          <div class="mini-badge"><div class="mini-badge-in">LUDO<br>16</div></div>
+        </div>
+        <div class="board-art">
+          <div class="b-red"></div>
+          <div class="b-green"></div>
+          <div class="b-yellow"></div>
+          <div class="b-blue"></div>
+          <div class="dice-art">⚄</div>
+        </div>
+        <div class="ludo-title-pill">
+          <span class="l-char" style="color:#2563eb;">L</span>
+          <span class="l-char" style="color:#16a34a;">U</span>
+          <span class="l-char" style="color:#eab308;">D</span>
+          <span class="l-char" style="color:#dc2626;">O</span>
+        </div>
+        <div class="classic-banner">CLASSIC</div>
+        <div class="limit-text">₹50 _ 50000</div>
+      </div>
+
+      <!-- Card 2: Ludo Classic -->
+      <div class="ludo-card" onclick="navigate('battles')">
+        <div class="card-top-row">
+          <span class="app-mode-tag">APP MODE ⚡</span>
+          <div class="mini-badge"><div class="mini-badge-in">LUDO<br>16</div></div>
+        </div>
+        <div class="board-art">
+          <div class="b-red"></div>
+          <div class="b-green"></div>
+          <div class="b-yellow"></div>
+          <div class="b-blue"></div>
+          <div class="dice-art">⚅</div>
+        </div>
+        <div class="ludo-title-pill">
+          <span class="l-char" style="color:#2563eb;">L</span>
+          <span class="l-char" style="color:#16a34a;">U</span>
+          <span class="l-char" style="color:#eab308;">D</span>
+          <span class="l-char" style="color:#dc2626;">O</span>
+        </div>
+        <div class="classic-banner">CLASSIC</div>
+        <div class="limit-text">₹50 _ 50000</div>
+      </div>
+    </div>
+
+    <div class="support-fab" onclick="showToast('LUDO 16 Support: WhatsApp 9680217382')">🎧</div>
+  </main>
+
+  <!-- 2. OPEN BATTLES (CLASSIC) -->
+  <section class="view" id="view-battles">
+    <div class="set-battle-bar">
+      <input type="number" id="newBattleAmount" placeholder="Amount" min="50" max="50000" />
+      <button onclick="createBattle()">Set</button>
+    </div>
+
+    <div class="battles-divider">🏆 Open Battles (Classic) 🏆</div>
+    <div id="openBattlesContainer"></div>
+
+    <div id="runningBattlesContainer"></div>
+  </section>
+
+  <!-- 3. WALLET -->
+  <section class="view" id="view-wallet">
+    <div class="wallet-card">
+      <div class="wallet-row">
+        <div>
+          <div class="w-label">Total Balance ⓘ</div>
+          <div class="w-val">₹<span id="wTotal">11</span></div>
+        </div>
+        <div style="width:48px;height:42px;border-radius:10px;background:linear-gradient(135deg,#c7d2fe,#f5d0fe);display:flex;align-items:center;justify-content:center;font-size:22px;">👛</div>
+      </div>
+
+      <div class="wallet-row">
+        <div>
+          <div class="w-label">Deposit Amount ⓘ</div>
+          <div class="w-val">₹<span id="wDeposit">0</span></div>
+        </div>
+        <button class="btn-add-cash" onclick="navigate('buy')">+ Add Cash</button>
+      </div>
+
+      <div class="wallet-row">
+        <div>
+          <div class="w-label">Winning Amount ⓘ</div>
+          <div class="w-val">₹<span id="wWinning">11</span></div>
+        </div>
+        <button class="btn-withdraw" onclick="openModal('withdrawModal')">Withdraw</button>
+      </div>
+    </div>
+
+    <div class="tx-row" onclick="openTxHistory()">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="color:#60a5fa;font-size:20px;">🕒</span>
+        <span>Transaction History</span>
+      </div>
+      <span style="color:#6b7280;">›</span>
+    </div>
+  </section>
+
+  <!-- 4. BUY CHIPS (28% GST + CASHBACK) -->
+  <section class="view" id="view-buy">
+    <button class="back-btn" onclick="navigate('wallet')">← Back</button>
+
+    <div class="box-card">
+      <div class="box-head">Buy Chips</div>
+      <div class="box-body">
+        <div style="font-size:13.5px;font-weight:600;color:#374151;">Enter Amount</div>
+        <div class="amount-input-wrap">
+          <div class="rupee-prefix">₹</div>
+          <input type="number" id="chipInput" placeholder="Amount" oninput="calcGstSummary()" />
+        </div>
+        <div class="chip-presets">
+          <button class="preset-btn" onclick="setChipAmt(100)">₹100</button>
+          <button class="preset-btn" onclick="setChipAmt(200)">₹200</button>
+          <button class="preset-btn" onclick="setChipAmt(500)">₹500</button>
+          <button class="preset-btn" onclick="setChipAmt(1000)">₹1000</button>
+          <button class="preset-btn" onclick="setChipAmt(2000)">2000</button>
+          <button class="preset-btn" onclick="setChipAmt(5000)">5000</button>
+          <button class="preset-btn" onclick="setChipAmt(7500)">7500</button>
+          <button class="preset-btn" onclick="setChipAmt(10000)">10000</button>
+        </div>
+        <button class="proceed-btn" onclick="proceedPayment()">Proceed</button>
+      </div>
+    </div>
+
+    <div class="box-card">
+      <div class="box-head">Summary</div>
+      <div class="box-body">
+        <div class="sum-row">
+          <span>Deposit Amount (Excl. Govt. Tax) <span class="tag-badge">A</span></span>
+          <strong id="sumExcl">₹0.00</strong>
+        </div>
+        <div class="sum-row">
+          <span>Govt. Tax (28% GST)</span>
+          <strong id="sumGst">₹0.00</strong>
+        </div>
+        <div class="sum-row" style="margin-top:6px;">
+          <span>Total</span>
+          <strong id="sumTotal">₹0.00</strong>
+        </div>
+        <div class="sum-row">
+          <span>Cashback Bonus 🎁 <span class="tag-badge">B</span></span>
+          <strong id="sumBonus">₹ 0.00</strong>
+        </div>
+        <div class="sum-total-bar">
+          <span>Add To Wallet Balance <span class="tag-badge">A</span> + <span class="tag-badge">B</span></span>
+          <span style="color:#16a34a;" id="sumFinal">₹ 0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pay-logos">
+      <div>Payments Secured By</div>
+      <div class="pay-badges">
+        <span style="color:#5f259f;">PhonePe</span>
+        <span style="color:#2563eb;">G Pay</span>
+        <span style="color:#111827;">amazon pay</span>
+        <span style="color:#0284c7;">Paytm</span>
+        <span style="color:#ea580c;">BHIM</span>
+        <span style="color:#374151;">🏛 50+Banks</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PROFILE & METRICS -->
+  <section class="view" id="view-profile">
+    <div class="box-card">
+      <div class="box-head">Profile</div>
+      <div class="box-body">
+        <div class="profile-avatar-wrap">
+          👩
+          <div class="edit-badge">✎</div>
+        </div>
+
+        <div class="field-label">Username</div>
+        <div class="field-row">
+          <input type="text" class="field-input" id="profUsername" value="ghskk" readonly />
+          <button class="edit-save-btn" id="editUserBtn" onclick="toggleEditUsername()">Edit</button>
+        </div>
+
+        <div class="field-label">Phone</div>
+        <div class="field-row">
+          <input type="text" class="field-input" id="profPhone" value="7001303980" readonly />
+        </div>
+
+        <div class="kyc-box">
+          <div>
+            <div style="font-size:12px;color:#4b5563;">KYC status</div>
+            <div style="font-weight:800;color:#111827;font-size:15px;">Verified ✅</div>
+          </div>
+          <button class="kyc-view-btn" onclick="openModal('kycModal')">View kyc detail</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box-card">
+      <div class="box-head">Metrics</div>
+      <div class="box-body">
+        <div class="metrics-grid">
+          <div class="metric-cell">
+            <div class="metric-top">⚔️ Games Played</div>
+            <div class="metric-val" id="mGamesPlayed">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-top">🪙 Chips Won</div>
+            <div class="metric-val" id="mChipsWon">8205</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-top">👥 Referal Earning</div>
+            <div class="metric-val" id="mRefEarn">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-top">▲ Penalty</div>
+            <div class="metric-val" id="mPenalty">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="logout-btn" onclick="showToast('Logged out from LUDO 16 session')">LOG OUT</button>
+  </section>
+</div>
+
+<!-- MODAL: Online Ludo Match & Room Code -->
+<div class="modal-overlay" id="matchModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>🎲 LUDO 16 - Live Room</span>
+      <button class="modal-close" onclick="closeModal('matchModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="room-code-box">
+        <div style="font-size:12px;color:#4b5563;font-weight:600;">ONLINE LUDO ROOM CODE</div>
+        <div class="room-code-num" id="liveRoomCode">04829173</div>
+        <button class="play-btn" style="padding:4px 12px;font-size:12px;" onclick="copyRoomCode()">Copy Room Code</button>
+      </div>
+      <div class="dice-arena">
+        <div style="font-size:13px;color:#4b5563;margin-bottom:8px;">Entry: <strong id="matchEntryText">₹50</strong> | Win Prize: <strong style="color:#16a34a;" id="matchPrizeText">₹95</strong></div>
+        <div class="dice-scores">
+          <div>You (<span id="matchYouName">ghskk</span>): <span id="youScore" style="color:#2563eb;">0</span> / 30</div>
+          <div><span id="matchOppName">Asif_...</span>: <span id="oppScore" style="color:#dc2626;">0</span> / 30</div>
+        </div>
+        <div class="big-dice" id="diceFace">🎲</div>
+        <button class="proceed-btn" id="rollDiceBtn" onclick="rollOnlineDice()">Roll Online Dice</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Rules -->
+<div class="modal-overlay" id="rulesModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>LUDO 16 - Classic Rules</span>
+      <button class="modal-close" onclick="closeModal('rulesModal')">✕</button>
+    </div>
+    <div class="modal-body" style="font-size:13.5px;line-height:1.6;color:#374151;">
+      <p>1. Only Ludo Classic 1v1 online battles are supported on LUDO 16.</p>
+      <p>2. Minimum challenge amount is ₹50 and maximum is ₹50,000.</p>
+      <p>3. Use the same KYC-verified bank/UPI account for deposits and withdrawals.</p>
+      <p>4. Cancelling after joining a live room may incur a penalty.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Withdraw -->
+<div class="modal-overlay" id="withdrawModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>Withdraw Winning Amount</span>
+      <button class="modal-close" onclick="closeModal('withdrawModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px;margin-bottom:8px;">Available Winning Balance: <strong>₹<span id="modalWinBal">11</span></strong></div>
+      <input type="number" id="withdrawAmt" placeholder="Enter amount (Min ₹100)" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px;margin-bottom:10px;" />
+      <input type="text" id="withdrawUpi" placeholder="Enter KYC Verified UPI ID" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px;margin-bottom:12px;" />
+      <button class="proceed-btn" onclick="submitWithdraw()">Submit Withdrawal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KYC Detail -->
+<div class="modal-overlay" id="kycModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>KYC Verification Details</span>
+      <button class="modal-close" onclick="closeModal('kycModal')">✕</button>
+    </div>
+    <div class="modal-body" style="font-size:14px;line-height:1.7;">
+      <div><strong>Status:</strong> <span style="color:#16a34a;">Verified ✅</span></div>
+      <div><strong>Registered Mobile:</strong> 7001303980</div>
+      <div><strong>Document Type:</strong> Aadhaar / PAN Linked</div>
+      <div><strong>Platform:</strong> LUDO 16 Official</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Transaction History -->
+<div class="modal-overlay" id="txModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>Transaction History</span>
+      <button class="modal-close" onclick="closeModal('txModal')">✕</button>
+    </div>
+    <div class="modal-body" id="txListBody" style="max-height:300px;overflow-y:auto;font-size:13px;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const defaultState = {
+    username: "ghskk",
+    phone: "7001303980",
+    deposit: 0,
+    winning: 11,
+    gamesPlayed: 0,
+    chipsWon: 8205,
+    refEarn: 0,
+    penalty: 0,
+    openBattles: [
+      { id: 1, setter: "Asif_...", amount: 450, mine: false },
+      { id: 2, setter: "JBeEC...", amount: 500, mine: false }
+    ],
+    runningBattles: [
+      { p1: "hghgh...", p2: "FVnlh...", amount: 1600 },
+      { p1: "nishi...", p2: "Sande...", amount: 100 },
+      { p1: "panth...", p2: "Mukes...", amount: 950 },
+      { p1: "Abhis...", p2: "salim...", amount: 900 }
+    ],
+    transactions: [
+      { title: "Signup Welcome Bonus", amount: "+₹11", time: "Today" }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem("ludo16_state")) || JSON.parse(JSON.stringify(defaultState));
+  let activeMatch = null;
+
+  function saveState() {
+    localStorage.setItem("ludo16_state", JSON.stringify(state));
+    renderAll();
+  }
+
+  function renderAll() {
+    const total = state.deposit + state.winning;
+    document.getElementById("headerBalance").innerText = total;
+    document.getElementById("wTotal").innerText = total;
+    document.getElementById("wDeposit").innerText = state.deposit;
+    document.getElementById("wWinning").innerText = state.winning;
+    document.getElementById("modalWinBal").innerText = state.winning;
+
+    document.getElementById("profUsername").value = state.username;
+    document.getElementById("drawerUsername").innerText = state.username;
+    document.getElementById("mGamesPlayed").innerText = state.gamesPlayed;
+    document.getElementById("mChipsWon").innerText = state.chipsWon;
+    document.getElementById("mRefEarn").innerText = state.refEarn;
+    document.getElementById("mPenalty").innerText = state.penalty;
+
+    // Render Open Battles
+    const openEl = document.getElementById("openBattlesContainer");
+    openEl.innerHTML = state.openBattles.map(b => `
+      <div class="battle-item">
+        <div class="battle-top">
+          <span>Challenge set by</span>
+          <span class="battle-prize">Rs ${b.amount}</span>
+        </div>
+        <div class="battle-bottom">
+          <div class="player-chip">
+            <div class="avatar-circle">👩</div>
+            <span>${b.setter}</span>
+          </div>
+          ${b.mine
+            ? `<button class="delete-btn" onclick="deleteBattle(${b.id})">Delete</button>`
+            : `<button class="play-btn" onclick="joinBattle(${b.id})">Play</button>`}
+        </div>
+      </div>
+    `).join("");
+
+    // Render Running Vs Battles
+    const runEl = document.getElementById("runningBattlesContainer");
+    runEl.innerHTML = state.runningBattles.map(r => `
+      <div class="vs-card">
+        <div class="vs-row">
+          <div class="player-chip"><div class="avatar-circle">👩</div><span>${r.p1}</span></div>
+          <div class="vs-badge">Vs</div>
+          <div class="player-chip"><span>${r.p2}</span><div class="avatar-circle">👨</div></div>
+        </div>
+        <div class="vs-amount">Rs ${r.amount}</div>
+      </div>
+    `).join("");
+  }
+
+  function navigate(viewName) {
+    toggleDrawer(false);
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("view-" + viewName).classList.add("active");
+    document.getElementById("promoBanner").style.display = (viewName === "home") ? "block" : "none";
+    document.querySelectorAll(".drawer-item").forEach(item => {
+      item.classList.toggle("active", item.dataset.nav === viewName);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function toggleDrawer(open) {
+    document.getElementById("drawer").classList.toggle("open", open);
+    document.getElementById("drawerBackdrop").classList.toggle("open", open);
+  }
+
+  function createBattle() {
+    const amt = parseInt(document.getElementById("newBattleAmount").value, 10);
+    if (!amt || amt < 50 || amt > 50000) {
+      showToast("Enter amount between ₹50 and ₹50,000");
+      return;
+    }
+    if ((state.deposit + state.winning) < amt) {
+      showToast("Insufficient balance! Please Add Cash.");
+      return;
+    }
+    state.openBattles.unshift({
+      id: Date.now(),
+      setter: state.username,
+      amount: amt,
+      mine: true
+    });
+    document.getElementById("newBattleAmount").value = "";
+    saveState();
+    showToast("Ludo challenge set for ₹" + amt);
+  }
+
+  function deleteBattle(id) {
+    state.openBattles = state.openBattles.filter(b => b.id !== id);
+    saveState();
+    showToast("Challenge removed");
+  }
+
+  function joinBattle(id) {
+    const battle = state.openBattles.find(b => b.id === id);
+    if (!battle) return;
+    const total = state.deposit + state.winning;
+    if (total < battle.amount) {
+      showToast("Need ₹" + battle.amount + " to join! Add Cash first.");
+      setTimeout(() => navigate("buy"), 900);
+      return;
+    }
+    // Deduct entry fee
+    if (state.deposit >= battle.amount) {
+      state.deposit -= battle.amount;
+    } else {
+      const rem = battle.amount - state.deposit;
+      state.deposit = 0;
+      state.winning -= rem;
+    }
+    state.transactions.unshift({ title: `Joined Ludo vs ${battle.setter}`, amount: `-₹${battle.amount}`, time: "Just now" });
+    saveState();
+
+    const prize = Math.floor(battle.amount * 1.9);
+    const code = Math.floor(10000000 + Math.random() * 90000000).toString();
+    activeMatch = { opponent: battle.setter, entry: battle.amount, prize, you: 0, opp: 0 };
+
+    document.getElementById("liveRoomCode").innerText = code;
+    document.getElementById("matchEntryText").innerText = "₹" + battle.amount;
+    document.getElementById("matchPrizeText").innerText = "₹" + prize;
+    document.getElementById("matchYouName").innerText = state.username;
+    document.getElementById("matchOppName").innerText = battle.setter;
+    document.getElementById("youScore").innerText = "0";
+    document.getElementById("oppScore").innerText = "0";
+    document.getElementById("diceFace").innerText = "🎲";
+    document.getElementById("rollDiceBtn").disabled = false;
+    openModal("matchModal");
+  }
+
+  function copyRoomCode() {
+    const code = document.getElementById("liveRoomCode").innerText;
+    if (navigator.clipboard) navigator.clipboard.writeText(code);
+    showToast("Room Code " + code + " copied!");
+  }
+
+  function rollOnlineDice() {
+    if (!activeMatch) return;
+    const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+    const yRoll = Math.floor(Math.random() * 6) + 1;
+    const oRoll = Math.floor(Math.random() * 5) + 1;
+    document.getElementById("diceFace").innerText = faces[yRoll - 1];
+
+    activeMatch.you += yRoll;
+    activeMatch.opp += oRoll;
+    document.getElementById("youScore").innerText = Math.min(30, activeMatch.you);
+    document.getElementById("oppScore").innerText = Math.min(30, activeMatch.opp);
+
+    if (activeMatch.you >= 30 || activeMatch.opp >= 30) {
+      document.getElementById("rollDiceBtn").disabled = true;
+      state.gamesPlayed += 1;
+      if (activeMatch.you >= activeMatch.opp) {
+        state.winning += activeMatch.prize;
+        state.chipsWon += activeMatch.prize;
+        state.transactions.unshift({ title: `Won Ludo vs ${activeMatch.opponent}`, amount: `+₹${activeMatch.prize}`, time: "Just now" });
+        showToast(`🎉 You Won ₹${activeMatch.prize}!`);
+      } else {
+        showToast("Opponent finished first! Better luck next time.");
+      }
+      saveState();
+      setTimeout(() => closeModal("matchModal"), 1300);
+    }
+  }
+
+  // Buy Chips & 28% GST Calculator
+  function setChipAmt(val) {
+    document.getElementById("chipInput").value = val;
+    calcGstSummary();
+  }
+
+  function calcGstSummary() {
+    const total = parseFloat(document.getElementById("chipInput").value) || 0;
+    const excl = total / 1.28;
+    const gst = total - excl;
+    document.getElementById("sumExcl").innerText = "₹" + excl.toFixed(2);
+    document.getElementById("sumGst").innerText = "₹" + gst.toFixed(2);
+    document.getElementById("sumTotal").innerText = "₹" + total.toFixed(2);
+    document.getElementById("sumBonus").innerText = "₹ " + gst.toFixed(2);
+    document.getElementById("sumFinal").innerText = "₹ " + total.toFixed(2);
+  }
+
+  function proceedPayment() {
+    const amt = parseInt(document.getElementById("chipInput").value, 10);
+    if (!amt || amt < 10) {
+      showToast("Please enter a valid deposit amount");
+      return;
+    }
+    state.deposit += amt;
+    state.transactions.unshift({ title: "Buy Chips (UPI Deposit + Cashback)", amount: `+₹${amt}`, time: "Just now" });
+    document.getElementById("chipInput").value = "";
+    calcGstSummary();
+    saveState();
+    showToast(`₹${amt} added to LUDO 16 Wallet!`);
+    setTimeout(() => navigate("wallet"), 800);
+  }
+
+  function submitWithdraw() {
+    const amt = parseInt(document.getElementById("withdrawAmt").value, 10);
+    const upi = document.getElementById("withdrawUpi").value.trim();
+    if (!amt || amt < 100) {
+      showToast("Minimum withdrawal is ₹100");
+      return;
+    }
+    if (amt > state.winning) {
+      showToast("Insufficient Winning Balance");
+      return;
+    }
+    if (!upi) {
+      showToast("Enter your KYC-verified UPI ID");
+      return;
+    }
+    state.winning -= amt;
+    state.transactions.unshift({ title: `Withdraw to ${upi}`, amount: `-₹${amt}`, time: "Processing" });
+    saveState();
+    closeModal("withdrawModal");
+    showToast(`Withdrawal of ₹${amt} submitted!`);
+  }
+
+  function toggleEditUsername() {
+    const inp = document.getElementById("profUsername");
+    const btn = document.getElementById("editUserBtn");
+    if (inp.readOnly) {
+      inp.readOnly = false;
+      inp.classList.add("editable");
+      inp.focus();
+      btn.innerText = "Save";
+    } else {
+      const val = inp.value.trim();
+      if (val) state.username = val;
+      inp.readOnly = true;
+      inp.classList.remove("editable");
+      btn.innerText = "Edit";
+      saveState();
+      showToast("Username updated!");
+    }
+  }
+
+  function openTxHistory() {
+    const body = document.getElementById("txListBody");
+    body.innerHTML = state.transactions.map(t => `
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div>
+          <div style="font-weight:700;color:#1f2937;">${t.title}</div>
+          <div style="font-size:11px;color:#6b7280;">${t.time}</div>
+        </div>
+        <div style="font-weight:800;color:${t.amount.startsWith('+') ? '#16a34a' : '#dc2626'};">${t.amount}</div>
+      </div>
+    `).join("");
+    openModal("txModal");
+  }
+
+  function resetDemo() {
+    state = JSON.parse(JSON.stringify(defaultState));
+    saveState();
+    toggleDrawer(false);
+    showToast("Demo data reset!");
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
